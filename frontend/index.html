@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wirama — Feel the music that matches you</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- ── Left sidebar (Spotify-style) — desktop only ── -->
+    <aside class="sidebar" aria-label="Navigasi utama">
+      <div class="brand" aria-label="Wirama">
+        <span>W<em>i</em>rama</span>
+      </div>
+
+      <nav class="sidebar-nav" role="tablist">
+        <button class="nav-item is-active" data-tab="home" role="tab" aria-selected="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+          <span>Beranda</span>
+        </button>
+        <button class="nav-item" data-tab="search" role="tab" aria-selected="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+          <span>Cari</span>
+        </button>
+        <button class="nav-item" data-tab="library" role="tab" aria-selected="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14"></path><path d="M4 19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"></path><path d="M9 7v10"></path></svg>
+          <span>Pustaka</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-head">
+          <span class="sidebar-section-title">Playlist</span>
+          <button class="sidebar-new-btn" id="sidebar-new-playlist" title="Buat playlist baru" aria-label="Buat playlist baru">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          </button>
+        </div>
+        <div class="sidebar-playlists" id="sidebar-playlists"></div>
+      </div>
+    </aside>
+
+    <!-- ── Mobile-only top tabs (hidden on desktop) ── -->
+    <nav class="tabs-mobile" role="tablist" aria-label="Navigasi utama">
+      <button class="tab is-active" data-tab="home" role="tab" aria-selected="true">Beranda</button>
+      <button class="tab" data-tab="search" role="tab" aria-selected="false">Cari</button>
+      <button class="tab" data-tab="library" role="tab" aria-selected="false">Pustaka</button>
+    </nav>
+
+    <!-- ── Main content column ── -->
+    <main class="main-content">
+
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- TAB: BERANDA — mood detection + mood picker                 -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <div class="tab-panel" data-panel="home">
+
+      <!-- ── STATE 1: Input ── -->
+      <section class="state" id="state-input">
+        <h1 class="wordmark">W<em>i</em>rama</h1>
+        <p class="tagline">Feel the music that matches you.</p>
+        <p class="tagline-id">temukan irama yang sejalan denganmu</p>
+
+        <div class="stack" style="margin-top: 44px;">
+          <textarea
+            class="feel"
+            id="feel-input"
+            placeholder="Ceritakan perasaanmu sekarang..."
+            rows="5"
+            aria-label="Ceritakan perasaanmu"
+          ></textarea>
+          <button class="btn btn-primary" id="btn-submit-text" type="button">
+            Temukan musikku
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg>
+          </button>
+        </div>
+
+        <div class="divider" aria-hidden="true">atau</div>
+
+        <div class="upload" id="upload-zone" role="button" tabindex="0" aria-label="Upload foto wajah untuk deteksi ekspresi">
+          <span class="upload-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"></path><path d="M6 10l6-6 6 6"></path><path d="M4 20h16"></path></svg>
+          </span>
+          <span class="upload-label">Upload foto wajahmu</span>
+          <span class="upload-hint">biar Wirama membaca dari raut wajahmu</span>
+        </div>
+        <input type="file" id="file-input" accept="image/*" hidden aria-hidden="true" />
+
+        <!-- ── Manual mood picker ── -->
+        <section class="mood-picker" aria-label="Pilih mood manual">
+          <div class="divider" aria-hidden="true">atau pilih mood</div>
+          <div class="mood-chips" id="mood-chips" role="list">
+            <!-- populated by JS from /moods -->
+          </div>
+        </section>
+      </section>
+
+      <!-- ── STATE 2: Loading ── -->
+      <section class="state is-hidden" id="state-loading" aria-live="polite" aria-label="Sedang memproses">
+        <div class="listening">
+          <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span>Wirama sedang mendengarkan...</span>
+        </div>
+
+        <div class="skel-card" aria-hidden="true">
+          <div class="skel-row">
+            <div class="skel" style="height: 10px; width: 40%;"></div>
+            <div class="skel" style="height: 56px; width: 70%; margin: 10px 0 6px;"></div>
+            <div class="skel" style="height: 22px; width: 100px; border-radius: 999px;"></div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--color-border-soft);">
+              <div class="skel" style="height: 10px; width: 50%;"></div>
+              <div class="skel" style="height: 10px; width: 50%;"></div>
+              <div class="skel" style="height: 14px; width: 80%;"></div>
+              <div class="skel" style="height: 14px; width: 60%;"></div>
+              <div class="skel" style="height: 26px; width: 70%; border-radius: 999px; grid-column: 1 / -1;"></div>
+            </div>
+
+            <div class="skel" style="height: 60px; width: 100%; margin-top: 22px;"></div>
+          </div>
+        </div>
+
+        <div class="skel-tracks" aria-hidden="true">
+          <div class="skel-track">
+            <div class="skel" style="height: 14px;"></div>
+            <div class="skel-row">
+              <div class="skel" style="height: 13px; width: 55%;"></div>
+              <div class="skel" style="height: 11px; width: 35%;"></div>
+            </div>
+            <div class="skel" style="height: 36px; width: 36px; border-radius: 50%;"></div>
+          </div>
+          <div class="skel-track">
+            <div class="skel" style="height: 14px;"></div>
+            <div class="skel-row">
+              <div class="skel" style="height: 13px; width: 45%;"></div>
+              <div class="skel" style="height: 11px; width: 30%;"></div>
+            </div>
+            <div class="skel" style="height: 36px; width: 36px; border-radius: 50%;"></div>
+          </div>
+          <div class="skel-track">
+            <div class="skel" style="height: 14px;"></div>
+            <div class="skel-row">
+              <div class="skel" style="height: 13px; width: 60%;"></div>
+              <div class="skel" style="height: 11px; width: 25%;"></div>
+            </div>
+            <div class="skel" style="height: 36px; width: 36px; border-radius: 50%;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── STATE 3: Result ── -->
+      <section class="state is-hidden" id="state-result">
+        <article class="mood-card" aria-label="Mood vibe card">
+          <div class="mood-meta">
+            <span>Moodmu hari ini</span>
+            <span id="mood-time"></span>
+          </div>
+
+          <h2 class="mood-label" id="mood-label"></h2>
+
+          <div>
+            <span class="confidence">
+              <span class="pulse" aria-hidden="true"></span>
+              <span id="confidence-val"></span>
+            </span>
+          </div>
+
+          <div class="mood-stats">
+            <div class="stat-row">
+              <span class="stat-label">Energy</span>
+              <span class="stat-value energy" id="energy-dots"></span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Tempo</span>
+              <span class="stat-value" id="bpm-val"></span>
+            </div>
+            <div class="stat-row" style="grid-column: 1 / -1;">
+              <span class="stat-label">Genre</span>
+              <span class="stat-value pills" id="genre-pills"></span>
+            </div>
+          </div>
+
+          <p class="atmosphere" id="atmosphere-text"></p>
+        </article>
+
+        <div class="tracklist" role="list" aria-label="Curated tracks">
+          <div class="tracklist-header">
+            <h3>Setlist untukmu</h3>
+            <div class="tracklist-actions">
+              <button class="btn-icon-text" id="btn-save-all" type="button" title="Simpan semua ke playlist">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                Simpan
+              </button>
+              <span id="track-count"></span>
+            </div>
+          </div>
+          <div id="tracklist"></div>
+        </div>
+
+        <div class="retry-wrap">
+          <button class="btn btn-outline btn-retry" type="button">Coba lagi</button>
+        </div>
+      </section>
+
+      <!-- ── STATE 4: Error ── -->
+      <section class="state is-hidden" id="state-error">
+        <div class="error-card">
+          <div class="error-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><circle cx="12" cy="16" r="0.5" fill="currentColor"></circle></svg>
+          </div>
+          <p class="error-title">Ups, ada yang salah</p>
+          <p class="error-msg" id="error-msg">Terjadi kesalahan. Silakan coba lagi.</p>
+          <button class="btn btn-outline btn-retry" type="button">Coba lagi</button>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- TAB: CARI — search the curated catalogue                    -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <div class="tab-panel is-hidden" data-panel="search">
+      <h2 class="panel-title">Cari lagu</h2>
+      <p class="panel-sub">Telusuri katalog Wirama berdasarkan judul atau penyanyi.</p>
+
+      <div class="search-wrap">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+        <input
+          type="search"
+          class="search-input"
+          id="search-input"
+          placeholder="Coba: Bon Iver, Tulus, Holocene..."
+          autocomplete="off"
+          aria-label="Cari lagu atau penyanyi"
+        />
+        <button class="search-clear is-hidden" id="search-clear" aria-label="Bersihkan pencarian">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="search-meta" id="search-meta"></div>
+      <div class="tracklist" id="search-results"></div>
+      <div class="search-empty" id="search-empty">
+        <p>Ketik judul lagu atau nama penyanyi untuk memulai pencarian.</p>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- TAB: PUSTAKA — playlists (localStorage)                     -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <div class="tab-panel is-hidden" data-panel="library">
+
+      <!-- Playlists overview -->
+      <section id="library-overview">
+        <div class="library-header">
+          <div>
+            <h2 class="panel-title">Pustaka kamu</h2>
+            <p class="panel-sub">Playlist tersimpan lokal di browser ini.</p>
+          </div>
+          <button class="btn btn-primary btn-compact" id="btn-new-playlist" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            Playlist baru
+          </button>
+        </div>
+        <div class="playlist-grid" id="playlist-grid"></div>
+        <div class="library-empty is-hidden" id="library-empty">
+          <p>Belum ada playlist. Buat satu, atau simpan lagu dari hasil mood-mu.</p>
+        </div>
+      </section>
+
+      <!-- Playlist detail (shown when a playlist is opened) -->
+      <section id="library-detail" class="is-hidden">
+        <button class="btn-back" id="btn-back-library" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="M11 18l-6-6 6-6"></path></svg>
+          Kembali
+        </button>
+        <div class="playlist-detail-header">
+          <h2 class="panel-title" id="detail-name"></h2>
+          <div class="playlist-detail-meta">
+            <span id="detail-count"></span>
+            <button class="btn-icon-text btn-danger" id="btn-delete-playlist" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
+              Hapus
+            </button>
+          </div>
+        </div>
+        <div class="tracklist" id="detail-tracks"></div>
+        <div class="library-empty is-hidden" id="detail-empty">
+          <p>Playlist ini masih kosong.</p>
+        </div>
+      </section>
+    </div>
+
+    </main>
+  </div>
+
+  <!-- ── Toast (transient feedback) ── -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ── Add-to-playlist sheet ── -->
+  <div class="sheet-overlay is-hidden" id="sheet-overlay">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div class="sheet-header">
+        <h3 id="sheet-title">Simpan ke playlist</h3>
+        <button class="sheet-close" id="sheet-close" aria-label="Tutup">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body" id="sheet-body"></div>
+      <button class="btn btn-outline sheet-new" id="sheet-new-playlist" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        Buat playlist baru
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Mini Player (fixed bottom) ── -->
+  <div class="mini-player" id="mini-player" aria-label="Mini player" aria-hidden="true">
+    <div class="mini-player-bar" id="mini-player-bar"></div>
+    <div class="mini-player-inner">
+      <div class="mini-player-thumb" id="mini-player-thumb" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>
+      </div>
+      <div class="mini-player-info">
+        <div class="mini-player-title" id="mini-player-title">—</div>
+        <div class="mini-player-artist" id="mini-player-artist">—</div>
+      </div>
+      <div class="mini-player-controls">
+        <button class="mini-ctrl-btn" id="btn-pp" aria-label="Play / Pause">
+          <svg id="icon-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          <svg id="icon-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        </button>
+        <button class="mini-ctrl-btn mini-ctrl-close" id="btn-close-player" aria-label="Tutup player">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="yt-frame" style="position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;"></div>
+  </div>
+
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -882,7 +882,6 @@ textarea.feel:focus {
 /* Tab navigation (mobile only — sidebar handles desktop)          */
 /* ─────────────────────────────────────────────────────────────── */
 .tabs-mobile {
-  display: flex;
   gap: 6px;
   justify-content: center;
   padding: 6px;
